@@ -1,17 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
 import { Warehouse } from '../../types';
 import { WAREHOUSES } from '../../data/mockData';
 import { MapPin, Phone, Building2 } from 'lucide-react';
-
-// Custom Map Marker Icon for Leaflet
-const customMarkerIcon = new L.Icon({
-  iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
-  iconSize: [36, 36],
-  iconAnchor: [18, 36],
-  popupAnchor: [0, -32]
-});
 
 interface InteractiveMapProps {
   warehouses?: Warehouse[];
@@ -27,6 +19,15 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 }) => {
   // Center of USA map
   const defaultCenter: [number, number] = [38.5000, -96.0000];
+
+  const customMarkerIcon = useMemo(() => {
+    return new L.Icon({
+      iconUrl: 'https://cdn-icons-png.flaticon.com/512/684/684908.png',
+      iconSize: [36, 36],
+      iconAnchor: [18, 36],
+      popupAnchor: [0, -32]
+    });
+  }, []);
 
   return (
     <div className={`w-full ${height} rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-navy-700 relative`}>

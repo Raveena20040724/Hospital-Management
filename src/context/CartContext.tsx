@@ -34,9 +34,13 @@ const TAX_RATE = 0.05; // 5% medical tax
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
+      if (typeof window === 'undefined') return [];
       const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
+      if (!saved || saved === 'undefined' || saved === 'null') return [];
+      const parsed = JSON.parse(saved);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      console.error('Failed to initialize cart from localStorage:', e);
       return [];
     }
   });
@@ -47,15 +51,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Sync with localStorage
   useEffect(() => {
     try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      }
     } catch (e) {
       console.error('Failed to save cart to localStorage:', e);
     }
   }, [cart]);
 
   const addToCart = (product: PharmaProduct, quantity: number = 1) => {
+    if (!product || !product.id) return;
+    
     setCart((prevCart) => {
-      const existingIndex = prevCart.findIndex((item) => item.product.id === product.id);
+      const existingIndex = prevCart.findIndex((item) => item.product && item.product.id === product.id);
 
       if (existingIndex > -1) {
         const updated = [...prevCart];
@@ -70,15 +78,21 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     });
 
-    toast.success(`🛒 Added ${product.name} (${quantity}) to 24/7 Pharma Cart!`, {
-      position: 'top-right',
-      autoClose: 3000
-    });
+    try {
+      toast.success(`🛒 Added ${product.name} (${quantity}) to 24/7 Pharma Cart!`, {
+        position: 'top-right',
+        autoClose: 3000
+      });
+    } catch (e) {
+      console.log('Toast notification suppressed:', e);
+    }
   };
 
   const removeFromCart = (productId: string) => {
-    setCart((prevCart) => prevCart.filter((item) => item.product.id !== productId));
-    toast.info('Item removed from cart');
+    setCart((prevCart) => prevCart.filter((item) => item.product && item.product.id !== productId));
+    try {
+      toast.info('Item removed from cart');
+    } catch (e) {}
   };
 
   const updateQuantity = (productId: string, quantity: number) => {
@@ -89,7 +103,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setCart((prevCart) =>
       prevCart.map((item) => {
-        if (item.product.id === productId) {
+        if (item.product && item.product.id === productId) {
           const maxStock = item.product.stockCount || 99;
           return { ...item, quantity: Math.min(quantity, maxStock) };
         }
@@ -109,15 +123,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Computations
   const cartSubtotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+    return cart.reduce((sum, item) => {
+      if (!item || !item.product || typeof item.product.price !== 'number') return sum;
+      return sum + item.product.price * (item.quantity || 1);
+    }, 0);
   }, [cart]);
 
   const totalItemsCount = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.quantity, 0);
+    return cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
   }, [cart]);
 
   const hasPrescriptionItems = useMemo(() => {
-    return cart.some((item) => item.product.requiresPrescription);
+    return cart.some((item) => item.product && item.product.requiresPrescription);
   }, [cart]);
 
   const shippingFee = useMemo(() => {
@@ -145,10 +162,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const cleanCode = code.trim().toUpperCase();
     if (cleanCode === 'HEALTH10' || cleanCode === 'PHARMA20') {
       setAppliedCoupon(cleanCode);
-      toast.success(`Coupon code ${cleanCode} applied!`);
+      try {
+        toast.success(`Coupon code ${cleanCode} applied!`);
+      } catch (e) {}
       return true;
     } else {
-      toast.error('Invalid coupon code. Try HEALTH10 or PHARMA20');
+      try {
+        toast.error('Invalid coupon code. Try HEALTH10 or PHARMA20');
+      } catch (e) {}
       return false;
     }
   };
