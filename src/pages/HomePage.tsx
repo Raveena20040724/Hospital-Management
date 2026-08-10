@@ -41,6 +41,10 @@ import {
   Search
 } from 'lucide-react';
 
+const CountUpComponent: any = (CountUp as any)?.default || CountUp;
+const SwiperComponent: any = (Swiper as any)?.default || Swiper;
+const SwiperSlideComponent: any = (SwiperSlide as any)?.default || SwiperSlide;
+
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -61,21 +65,14 @@ export const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-24 pb-16">
-      <Seo title="SwiftRoute Logistics | Smart Freight & Supply Chain Solutions" />
+    <div className="space-y-20 pb-20 overflow-x-hidden">
+      <Seo title="Home | SwiftRoute Freight, Warehousing & Supply Chain" />
 
-      {/* HERO SECTION */}
-      <section className="relative min-h-[85vh] flex items-center pt-8 pb-16 overflow-hidden">
-        {/* Hero Background Image with Gradient Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&q=80&w=2000"
-            alt="Logistics Fleet & Container Terminal"
-            className="w-full h-full object-cover object-center brightness-[0.35] dark:brightness-[0.25]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/80 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-transparent to-transparent" />
-        </div>
+      {/* HERO BANNER SECTION */}
+      <section className="relative bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white min-h-[85vh] flex items-center overflow-hidden py-16 sm:py-24">
+        <div className="absolute inset-0 bg-[radial-gradient(#f97316_1px,transparent_1px)] [background-size:32px_32px] opacity-15" />
+        <div className="absolute -right-20 -top-20 w-96 h-96 bg-brand-orange/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-20 -bottom-20 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
@@ -170,7 +167,11 @@ export const HomePage: React.FC = () => {
           {COMPANY_STATS.map((stat, idx) => (
             <div key={idx} className="space-y-1">
               <div className="text-3xl sm:text-4xl font-black text-brand-orange font-mono">
-                <CountUp end={stat.value} duration={2.5} separator="," />
+                {typeof CountUpComponent === 'function' || typeof CountUpComponent === 'object' ? (
+                  <CountUpComponent end={stat.value} duration={2.5} separator="," />
+                ) : (
+                  stat.value.toLocaleString()
+                )}
                 {stat.suffix}
               </div>
               <div className="text-xs sm:text-sm font-semibold text-slate-300">
@@ -515,7 +516,7 @@ export const HomePage: React.FC = () => {
             </h2>
           </div>
 
-          <Swiper
+          <SwiperComponent
             modules={[Autoplay, Pagination, Navigation]}
             spaceBetween={24}
             slidesPerView={1}
@@ -528,7 +529,7 @@ export const HomePage: React.FC = () => {
             className="pb-12"
           >
             {TESTIMONIALS.map((t) => (
-              <SwiperSlide key={t.id}>
+              <SwiperSlideComponent key={t.id}>
                 <div className="bg-white dark:bg-navy-900 p-8 rounded-3xl border border-slate-200 dark:border-navy-700 shadow-xl space-y-4 h-full flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center space-x-1 text-amber-400">
@@ -557,9 +558,9 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              </SwiperSlide>
+              </SwiperSlideComponent>
             ))}
-          </Swiper>
+          </SwiperComponent>
         </div>
       </section>
 
