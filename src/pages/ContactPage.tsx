@@ -1,117 +1,149 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Seo } from '../components/common/Seo';
-import { ContactForm } from '../components/forms/ContactForm';
-import { QuoteForm } from '../components/forms/QuoteForm';
+import { HOSPITAL_BRANCHES } from '../data/mockData';
 import { InteractiveMap } from '../components/common/InteractiveMap';
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Clock,
-  Building2,
-  ShieldCheck,
-  Headphones,
-  Globe
-} from 'lucide-react';
+import { PhoneCall, Mail, MapPin, Send, CheckCircle2 } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 export const ContactPage: React.FC = () => {
-  const branchLocations = [
-    { city: 'Chicago HQ', address: '100 Logistics Way, Suite 500, Chicago, IL 60601', phone: '+1 (312) 555-0199', email: 'chicago@swiftroute.com' },
-    { city: 'New York Branch', address: '450 Freight Ave, Newark Port Complex, NJ 07114', phone: '+1 (201) 555-0144', email: 'ny@swiftroute.com' },
-    { city: 'Dallas Terminal', address: '8800 Commerce Blvd, Dallas, TX 75201', phone: '+1 (214) 555-0899', email: 'texas@swiftroute.com' },
-    { city: 'Los Angeles Hub', address: '1200 Pacific Gateway, Long Beach, CA 90802', phone: '+1 (310) 555-0211', email: 'la@swiftroute.com' }
-  ];
+  const [formData, setFormData] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    subject: 'General OPD Inquiry',
+    message: ''
+  });
+
+  const [isSent, setIsSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.fullName || !formData.phone) {
+      alert('Please fill out full name and contact phone.');
+      return;
+    }
+    setIsSent(true);
+    toast.success('Your message has been sent to Medicare Plus Patient Care Desk.');
+  };
 
   return (
-    <div className="space-y-16 pb-16">
-      <Seo title="Contact SwiftRoute Logistics | Head Office & 24/7 Operations Hotline" />
+    <div className="font-sans max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 text-left">
+      <Seo
+        title="Contact Medicare Plus Hospital | Campuses & Emergency Numbers"
+        description="Get in touch with Medicare Plus Hospital. OPD helpdesk: +1 (800) 555-CARE. 24/7 Emergency Hotline: +1 (800) 555-9111."
+      />
 
-      {/* Header Banner */}
-      <section className="bg-gradient-to-r from-navy-950 via-slate-900 to-navy-950 text-white py-16 text-center space-y-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <span className="px-3.5 py-1 rounded-full bg-brand-orange/20 text-brand-orange text-xs font-bold uppercase tracking-wider">
-            24/7 Global Support
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-black text-white mt-2">
-            Get in Touch with SwiftRoute
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
-            Our logistics dispatchers, rate estimators, and customer account managers are available 24/7.
-          </p>
-        </div>
-      </section>
+      <div className="text-center max-w-3xl mx-auto space-y-4">
+        <span className="px-3.5 py-1 bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider rounded-full">
+          Contact & Hospital Locations
+        </span>
+        <h1 className="text-4xl font-black text-slate-900 dark:text-white">
+          We are Here for You 24/7
+        </h1>
+        <p className="text-sm text-slate-500">
+          Reach our patient care desk or visit one of our hospital campuses.
+        </p>
+      </div>
 
-      {/* Contact Cards Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-6">
-        
-        <div className="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-slate-200 dark:border-navy-700 shadow-lg text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-brand-orange/10 text-brand-orange flex items-center justify-center mx-auto">
-            <MapPin className="w-6 h-6" />
-          </div>
-          <h4 className="font-extrabold text-base text-slate-900 dark:text-white">Head Office</h4>
-          <p className="text-xs text-slate-500">100 Logistics Way, Suite 500<br />Chicago, IL 60601, USA</p>
-        </div>
-
-        <div className="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-slate-200 dark:border-navy-700 shadow-lg text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center mx-auto">
-            <Phone className="w-6 h-6" />
-          </div>
-          <h4 className="font-extrabold text-base text-slate-900 dark:text-white">Direct Line</h4>
-          <p className="text-xs text-slate-500">+1 (800) 555-SWIFT<br />+1 (312) 555-0199</p>
-        </div>
-
-        <div className="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-slate-200 dark:border-navy-700 shadow-lg text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center mx-auto">
-            <Mail className="w-6 h-6" />
-          </div>
-          <h4 className="font-extrabold text-base text-slate-900 dark:text-white">Email Address</h4>
-          <p className="text-xs text-slate-500">support@swiftroute-logistics.com<br />quotes@swiftroute-logistics.com</p>
-        </div>
-
-        <div className="bg-white dark:bg-navy-900 p-6 rounded-3xl border border-slate-200 dark:border-navy-700 shadow-lg text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
-            <Clock className="w-6 h-6" />
-          </div>
-          <h4 className="font-extrabold text-base text-slate-900 dark:text-white">Operations Hours</h4>
-          <p className="text-xs text-slate-500">Dispatch Desk: 24/7/365<br />Office: Mon-Fri 8 AM - 6 PM</p>
-        </div>
-
-      </section>
-
-      {/* Main Form & Map Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-6">
-          <ContactForm />
-        </div>
-
-        <div className="lg:col-span-6 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Contact Form */}
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-6">
           <div>
-            <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">
-              Our Primary Logistics Terminals
-            </h3>
-            <p className="text-xs text-slate-500">Inspect our major regional operations hubs nationwide.</p>
+            <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Send Us a Patient Inquiry</h3>
+            <p className="text-xs text-slate-500">Our patient desk will respond within 2 hours.</p>
           </div>
 
-          <InteractiveMap height="h-[350px]" />
+          {isSent ? (
+            <div className="p-8 text-center bg-emerald-500/10 border border-emerald-500/30 rounded-3xl space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
+              <h4 className="text-lg font-bold text-slate-900 dark:text-white">Message Sent Successfully!</h4>
+              <p className="text-xs text-slate-500">Thank you for reaching out to Medicare Plus. Our desk executive will call you shortly.</p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. John Doe"
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                />
+              </div>
 
-          {/* Branch Offices List */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {branchLocations.map((br, idx) => (
-              <div key={idx} className="p-4 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-700 text-xs space-y-1">
-                <div className="font-extrabold text-sm text-slate-900 dark:text-white text-brand-orange">{br.city}</div>
-                <div className="text-slate-500">{br.address}</div>
-                <div className="text-slate-400 font-mono pt-1">{br.phone}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="john@example.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                    Phone Number *
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+1 (800) 555-0199"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                  Message Details
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Describe your inquiry..."
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-xs font-semibold text-slate-900 dark:text-white outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-lg transition-all flex items-center justify-center space-x-2"
+              >
+                <Send className="w-4 h-4" />
+                <span>Send Inquiry Message</span>
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Campuses & Map */}
+        <div className="lg:col-span-6 space-y-6">
+          <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Hospital Campus Locations</h3>
+          <InteractiveMap height="h-[380px]" />
+
+          <div className="space-y-3">
+            {HOSPITAL_BRANCHES.map((b) => (
+              <div key={b.id} className="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs space-y-1">
+                <div className="font-extrabold text-slate-900 dark:text-white">{b.name}</div>
+                <div className="text-slate-500">{b.address}</div>
+                <div className="text-blue-600 font-bold">{b.phone}</div>
               </div>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Quote Form Section anchor */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <QuoteForm />
-      </section>
-
+      </div>
     </div>
   );
 };

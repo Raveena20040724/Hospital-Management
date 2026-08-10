@@ -1,165 +1,110 @@
-export interface LogisticsService {
+export interface Doctor {
   id: string;
-  title: string;
-  shortDescription: string;
-  fullDescription: string;
+  name: string;
+  qualification: string;
+  department: string;
+  experience: number;
+  consultationFee: number;
+  availableTime: string;
+  rating: number;
+  reviewsCount: number;
+  image: string;
+  specialization: string[];
+}
+
+export interface Department {
+  id: string;
+  name: string;
   iconName: string;
-  category: 'freight' | 'warehousing' | 'delivery' | 'supply-chain';
-  keyFeatures: string[];
-  benefits: string[];
-  processSteps: string[];
-  coverageAreas: string[];
-  vehicleTypes: string[];
-  deliveryTimelines: string;
-  pricingStartingAt: string;
-  faqs: { question: string; answer: string }[];
   image: string;
+  shortDescription: string;
+  description: string;
+  keyServices: string[];
+  headDoctor: string;
+  roomNumber: string;
+  phone: string;
 }
 
-export type TrackingStatus = 'Booked' | 'Picked Up' | 'In Transit' | 'Out for Delivery' | 'Delivered' | 'Delayed';
-
-export interface TrackingEvent {
+export interface HealthPackage {
   id: string;
-  status: TrackingStatus;
+  name: string;
+  category: string;
+  price: number;
+  originalPrice: number;
+  discount: string;
+  totalTests: number;
+  idealFor: string;
+  description: string;
+  isPopular?: boolean;
+  testsIncluded: string[];
+}
+
+export interface LabTest {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  originalPrice: number;
+  reportDeliveryTime: string;
+  sampleType: string;
+  fastingRequired: boolean;
+  parametersCount: number;
+  description: string;
+}
+
+export interface PatientReport {
+  id: string;
+  reportName: string;
+  category: string;
+  date: string;
+  doctorName: string;
+  status: 'Ready' | 'Processing';
+  downloadUrl: string;
+  summary: string;
+}
+
+export interface EmergencyRequest {
+  id: string;
+  patientName: string;
+  phone: string;
   location: string;
+  emergencyType: string;
   timestamp: string;
-  description: string;
-  isCompleted: boolean;
+  status: 'Dispatched' | 'En Route' | 'Arrived' | 'Resolved';
+  ambulanceId: string;
+  etaMinutes: number;
 }
 
-export interface Shipment {
-  trackingNumber: string;
-  senderName: string;
-  receiverName: string;
-  pickupLocation: string;
-  currentLocation: string;
-  destination: string;
-  status: TrackingStatus;
-  serviceType: string;
-  packageWeight: string;
-  packageDimensions: string;
-  estimatedDeliveryDate: string;
-  bookingDate: string;
-  progressPercentage: number;
-  events: TrackingEvent[];
-  driverName?: string;
-  driverPhone?: string;
-  vehicleNumber?: string;
+export interface Appointment {
+  id: string;
+  tokenNumber: string;
+  doctorId: string;
+  doctorName: string;
+  department: string;
+  patientName: string;
+  patientAge: number;
+  patientGender: string;
+  patientPhone: string;
+  patientEmail: string;
+  date: string;
+  timeSlot: string;
+  symptoms: string;
+  status: 'Confirmed' | 'Completed' | 'Cancelled';
+  createdAt: string;
 }
 
-export interface Vehicle {
+export interface HospitalBranch {
   id: string;
   name: string;
-  type: 'Mini Truck' | 'Delivery Van' | 'Container Truck' | 'Refrigerated Truck' | 'Heavy-Duty Truck' | 'Trailer' | 'Tanker' | 'Cargo Vehicle';
-  loadCapacity: string;
-  dimensions: string;
-  suitableGoods: string[];
-  availability: 'Available' | 'On Route' | 'Maintenance';
-  image: string;
-  description: string;
-  features: string[];
-}
-
-export interface Warehouse {
-  id: string;
-  name: string;
-  location: string;
-  state: string;
+  city: string;
+  address: string;
   lat: number;
   lng: number;
-  totalCapacitySqFt: string;
-  availableStorageSqFt: string;
-  storageType: string[];
-  cctvMonitoring: boolean;
-  temperatureControlled: boolean;
-  image: string;
-  features: string[];
-}
-
-export interface Industry {
-  id: string;
-  title: string;
-  description: string;
-  iconName: string;
-  image: string;
-  keySolutions: string[];
-  complianceSpecs: string;
-}
-
-export interface Testimonial {
-  id: string;
-  clientName: string;
-  role: string;
-  company: string;
-  serviceUsed: string;
-  rating: number;
-  feedback: string;
-  avatar: string;
-}
-
-export interface BlogPost {
-  id: string;
-  slug: string;
-  title: string;
-  category: string;
-  author: string;
-  authorRole: string;
-  authorAvatar: string;
-  publishedDate: string;
-  readTime: string;
-  shortDescription: string;
-  content: string;
-  image: string;
-  tags: string[];
-}
-
-export interface QuoteFormData {
-  fullName: string;
-  email: string;
   phone: string;
-  companyName?: string;
-  pickupLocation: string;
-  deliveryLocation: string;
-  shipmentType: string;
-  goodsCategory: string;
-  weightKg: number;
-  transportMode: string;
-  requiredDeliveryDate: string;
-  message?: string;
-}
-
-export interface ContactFormData {
-  fullName: string;
-  email: string;
-  phone: string;
-  subject: string;
-  message: string;
-}
-
-export interface PriceCalculationInput {
-  pickupLocation: string;
-  deliveryLocation: string;
-  weightKg: number;
-  lengthCm: number;
-  widthCm: number;
-  heightCm: number;
-  transportMode: 'road' | 'air' | 'sea' | 'rail' | 'express';
-  deliverySpeed: 'standard' | 'express' | 'same-day';
-}
-
-export interface PriceCalculationResult {
-  estimatedPriceUSD: number;
-  estimatedDeliveryDays: string;
-  distanceKm: number;
-  volumetricWeightKg: number;
-  chargeableWeightKg: number;
-  breakdown: {
-    baseRate: number;
-    weightCharge: number;
-    speedSurcharge: number;
-    fuelSurcharge: number;
-    taxAndFees: number;
-  };
+  emergencyHotline: string;
+  bedsCount: number;
+  icuBedsCount: number;
+  image: string;
 }
 
 export interface PharmaProduct {
@@ -173,8 +118,8 @@ export interface PharmaProduct {
   image: string;
   shortDescription: string;
   fullDescription: string;
-  dosageForm: string; // e.g. "Tablet", "Syrup", "Injection", "Kit"
-  packSize: string; // e.g. "10 Strips / Box", "200ml Bottle"
+  dosageForm: string;
+  packSize: string;
   inStock: boolean;
   stockCount: number;
   requiresPrescription: boolean;
@@ -189,3 +134,42 @@ export interface CartItem {
   selectedDosage?: string;
 }
 
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  author: string;
+  authorRole: string;
+  authorAvatar?: string;
+  publishedDate: string;
+  readTime: string;
+  shortDescription: string;
+  content: string;
+  image: string;
+  tags: string[];
+}
+
+export interface Testimonial {
+  id: string;
+  patientName: string;
+  age: number;
+  location: string;
+  rating: number;
+  treatment: string;
+  feedback: string;
+  doctorName: string;
+  date: string;
+  image: string;
+}
+
+export interface HospitalStat {
+  label: string;
+  value: number;
+  suffix: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}

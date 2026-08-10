@@ -1,199 +1,121 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Truck,
-  MapPin,
-  Phone,
+  Heart,
+  PhoneCall,
   Mail,
-  ArrowUp,
-  Send,
-  Globe,
-  Share2,
-  MessageSquare,
-  ExternalLink,
+  MapPin,
   ShieldCheck,
-  CheckCircle2
+  Award,
+  ChevronRight,
+  Clock
 } from 'lucide-react';
-import { toast } from 'react-toastify';
 
 export const Footer: React.FC = () => {
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes('@')) {
-      toast.error('Please enter a valid email address.');
-      return;
-    }
-    toast.success('Thank you for subscribing to SwiftRoute Supply Chain Insights!');
-    setNewsletterEmail('');
-  };
-
   return (
-    <footer className="bg-navy-950 text-slate-300 border-t border-navy-800 relative pt-16 pb-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-slate-900 text-slate-300 font-sans border-t border-slate-800">
+      
+      {/* Top Banner Accent */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-white text-center md:text-left">
+          <div className="space-y-1">
+            <h3 className="text-xl font-extrabold">Need Emergency Cardiac or Trauma Care?</h3>
+            <p className="text-xs text-blue-100">Our Level-1 Trauma Emergency Team is active 24/7/365 with ICU Ambulances.</p>
+          </div>
+          <a
+            href="tel:+18005559111"
+            className="px-6 py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-xl flex items-center space-x-2 transition-transform hover:scale-105"
+          >
+            <PhoneCall className="w-4 h-4 animate-bounce" />
+            <span>Call Hotline: +1 (800) 555-9111</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Main Footer Links */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
         
-        {/* Top Newsletter & Banner Section */}
-        <div className="bg-gradient-to-r from-navy-900 via-slate-900 to-navy-900 p-8 rounded-3xl border border-navy-700 shadow-2xl mb-16 relative overflow-hidden">
-          <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-brand-orange/5 blur-3xl rounded-full pointer-events-none" />
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            <div className="lg:col-span-7 space-y-2">
-              <span className="text-brand-orange text-xs font-bold uppercase tracking-widest flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Stay Ahead in Global Supply Chains</span>
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-                Subscribe to Industry Intelligence & Freight Updates
-              </h3>
-              <p className="text-sm text-slate-400">
-                Get monthly logistics market trends, freight index updates, and supply chain strategies directly in your inbox.
-              </p>
+        {/* Brand Column */}
+        <div className="lg:col-span-2 space-y-4">
+          <Link to="/" className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white shadow-lg">
+              <Heart className="w-5 h-5 fill-current text-white" />
             </div>
-
-            <div className="lg:col-span-5">
-              <form onSubmit={handleNewsletterSubmit} className="flex items-center space-x-2">
-                <div className="relative flex-grow">
-                  <input
-                    type="email"
-                    placeholder="Enter business email..."
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    className="w-full px-4 py-3.5 rounded-xl bg-navy-950/90 border border-navy-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-brand-orange"
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-6 py-3.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-brand-orange/30 flex items-center space-x-2 whitespace-nowrap"
-                >
-                  <span>Join</span>
-                  <Send className="w-4 h-4" />
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Footer Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-navy-800">
-          
-          {/* Col 1: Brand Info */}
-          <div className="lg:col-span-2 space-y-5">
-            <Link to="/" className="flex items-center space-x-3 group">
-              <div className="w-10 h-10 rounded-xl bg-brand-orange flex items-center justify-center text-white shadow-md">
-                <Truck className="w-6 h-6" />
+            <div>
+              <div className="text-xl font-black tracking-tight text-white">
+                Medicare <span className="text-blue-400">Plus</span>
               </div>
-              <span className="text-2xl font-extrabold tracking-tight text-white">
-                Swift<span className="text-brand-orange">Route</span>
+              <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-widest -mt-1">
+                Multispeciality Hospital & Care
               </span>
-            </Link>
-
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed pr-4">
-              Reliable Logistics Solutions, Delivered on Time. SwiftRoute is a premier technology-driven transportation and supply chain partner providing nationwide road freight, ocean containers, air cargo, and 24/7 cold-chain storage.
-            </p>
-
-            <div className="flex items-center space-x-3 pt-2">
-              <a href="#" className="w-9 h-9 rounded-xl bg-navy-900 hover:bg-brand-orange text-slate-400 hover:text-white flex items-center justify-center transition-all" title="Global Network">
-                <Globe className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-xl bg-navy-900 hover:bg-brand-orange text-slate-400 hover:text-white flex items-center justify-center transition-all" title="Share">
-                <Share2 className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-xl bg-navy-900 hover:bg-brand-orange text-slate-400 hover:text-white flex items-center justify-center transition-all" title="Dispatch Chat">
-                <MessageSquare className="w-4 h-4" />
-              </a>
-              <a href="#" className="w-9 h-9 rounded-xl bg-navy-900 hover:bg-brand-orange text-slate-400 hover:text-white flex items-center justify-center transition-all" title="Portal Login">
-                <ExternalLink className="w-4 h-4" />
-              </a>
             </div>
-          </div>
+          </Link>
 
-          {/* Col 2: Services */}
-          <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-l-2 border-brand-orange pl-2">
-              Services
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-400">
-              <li><Link to="/pharma" className="text-brand-orange font-bold hover:underline transition-colors flex items-center space-x-1"><span>24/7 Pharma Express</span></Link></li>
-              <li><Link to="/services#road-transportation" className="hover:text-brand-orange transition-colors">Road Transportation</Link></li>
-              <li><Link to="/services#air-freight" className="hover:text-brand-orange transition-colors">Air Freight</Link></li>
-              <li><Link to="/services#sea-freight" className="hover:text-brand-orange transition-colors">Sea & Ocean Freight</Link></li>
-              <li><Link to="/services#express-delivery" className="hover:text-brand-orange transition-colors">Express Courier</Link></li>
-              <li><Link to="/services#cold-chain-logistics" className="hover:text-brand-orange transition-colors">Cold Chain Logistics</Link></li>
-              <li><Link to="/services#ecommerce-logistics" className="hover:text-brand-orange transition-colors">E-Commerce Fulfillment</Link></li>
-              <li><Link to="/services#international-shipping" className="hover:text-brand-orange transition-colors">Global Customs</Link></li>
-            </ul>
-          </div>
+          <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
+            Medicare Plus Hospital is a premier multispecialty medical center equipped with 500+ beds, 24/7 cath labs, robotic joint surgeries, 3T MRI, and NABH & JCI international accreditations.
+          </p>
 
-          {/* Col 3: Popular Routes & Locations */}
-          <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-l-2 border-brand-orange pl-2">
-              Hubs & Fleet
-            </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-slate-400">
-              <li><Link to="/warehousing" className="hover:text-brand-orange transition-colors">Chicago Logistics Hub</Link></li>
-              <li><Link to="/warehousing" className="hover:text-brand-orange transition-colors">New York Port Complex</Link></li>
-              <li><Link to="/warehousing" className="hover:text-brand-orange transition-colors">Dallas Distribution Yard</Link></li>
-              <li><Link to="/warehousing" className="hover:text-brand-orange transition-colors">LA Seaport Terminal</Link></li>
-              <li><Link to="/fleet" className="hover:text-brand-orange transition-colors">Refrigerated Reefers</Link></li>
-              <li><Link to="/fleet" className="hover:text-brand-orange transition-colors">Heavy-Duty Trailers</Link></li>
-              <li><Link to="/tracking" className="hover:text-brand-orange transition-colors">Track Active Shipment</Link></li>
-            </ul>
+          <div className="pt-2 flex items-center space-x-3 text-xs font-semibold text-slate-400">
+            <span className="flex items-center space-x-1 text-emerald-400">
+              <ShieldCheck className="w-4 h-4" />
+              <span>NABH Certified</span>
+            </span>
+            <span>•</span>
+            <span className="flex items-center space-x-1 text-blue-400">
+              <Award className="w-4 h-4" />
+              <span>JCI Accredited</span>
+            </span>
           </div>
-
-          {/* Col 4: Contact Info */}
-          <div>
-            <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-l-2 border-brand-orange pl-2">
-              Headquarters
-            </h4>
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-400">
-              <li className="flex items-start space-x-3">
-                <MapPin className="w-5 h-5 text-brand-orange shrink-0 mt-0.5" />
-                <span>100 Logistics Way, Suite 500, Chicago, IL 60601, USA</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <Phone className="w-5 h-5 text-brand-orange shrink-0" />
-                <span>+1 (800) 555-SWIFT / +1 (312) 555-0199</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <Mail className="w-5 h-5 text-brand-orange shrink-0" />
-                <span>support@swiftroute-logistics.com</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-                <span className="text-emerald-400 font-semibold text-xs">24/7 Live Operations Hotline</span>
-              </li>
-            </ul>
-          </div>
-
         </div>
 
-        {/* Bottom Copyright & Legal Links */}
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-4 md:space-y-0">
-          <div>
-            © {new Date().getFullYear()} SwiftRoute Logistics Inc. All rights reserved. Registered ISO 9001 Certified Carrier.
-          </div>
+        {/* Quick Links */}
+        <div>
+          <h4 className="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Patient Links</h4>
+          <ul className="space-y-2.5 text-xs">
+            <li><Link to="/doctors" className="hover:text-blue-400 transition-colors">Find Doctor & Book OPD</Link></li>
+            <li><Link to="/departments" className="hover:text-blue-400 transition-colors">Centers of Excellence</Link></li>
+            <li><Link to="/diagnostics" className="hover:text-blue-400 transition-colors">Health Packages & Labs</Link></li>
+            <li><Link to="/pharmacy" className="hover:text-blue-400 transition-colors">24/7 Online E-Pharmacy</Link></li>
+            <li><Link to="/portal" className="hover:text-blue-400 transition-colors">Patient Medical Portal</Link></li>
+          </ul>
+        </div>
 
-          <div className="flex items-center space-x-6">
-            <Link to="/contact" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
-            <Link to="/contact" className="hover:text-slate-300 transition-colors">Terms of Service</Link>
-            <Link to="/contact" className="hover:text-slate-300 transition-colors">Safety Protocols</Link>
-            <button
-              onClick={scrollToTop}
-              className="p-2.5 rounded-xl bg-navy-900 hover:bg-brand-orange text-white transition-all shadow-md flex items-center space-x-1"
-              title="Back to Top"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </button>
+        {/* Centers of Excellence */}
+        <div>
+          <h4 className="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Specialties</h4>
+          <ul className="space-y-2.5 text-xs">
+            <li><Link to="/departments#cardiology" className="hover:text-blue-400 transition-colors">Cardiology Science</Link></li>
+            <li><Link to="/departments#neurology" className="hover:text-blue-400 transition-colors">Neurology & Brain</Link></li>
+            <li><Link to="/departments#orthopedics" className="hover:text-blue-400 transition-colors">Orthopedics & Joint Care</Link></li>
+            <li><Link to="/departments#pediatrics" className="hover:text-blue-400 transition-colors">Pediatrics & NICU</Link></li>
+            <li><Link to="/departments#oncology" className="hover:text-blue-400 transition-colors">Comprehensive Oncology</Link></li>
+          </ul>
+        </div>
+
+        {/* Contact Info */}
+        <div className="space-y-3 text-xs">
+          <h4 className="text-white font-extrabold text-sm uppercase tracking-wider mb-4">Main Campus</h4>
+          <div className="flex items-start space-x-2 text-slate-400">
+            <MapPin className="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" />
+            <span>742 Healthcare Boulevard, Medical Park Zone, NY 10001</span>
+          </div>
+          <div className="flex items-center space-x-2 text-slate-400">
+            <PhoneCall className="w-4 h-4 text-blue-400 flex-shrink-0" />
+            <span>+1 (800) 555-CARE (24/7 Desk)</span>
+          </div>
+          <div className="flex items-center space-x-2 text-slate-400">
+            <Mail className="w-4 h-4 text-blue-400 flex-shrink-0" />
+            <span>care@medicareplus-hospital.org</span>
           </div>
         </div>
 
       </div>
+
+      {/* Bottom Legal */}
+      <div className="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>© 2026 Medicare Plus Multispeciality Hospital & Care. All rights reserved.</p>
+      </div>
+
     </footer>
   );
 };

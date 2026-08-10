@@ -1,302 +1,166 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { useTheme } from '../../context/ThemeContext';
+import { useAppointment } from '../../context/AppointmentContext';
 import {
-  Truck,
-  Search,
+  Heart,
+  PhoneCall,
+  Calendar,
   Sun,
   Moon,
   Menu,
   X,
-  ChevronRight,
-  FileText,
-  ShoppingCart,
-  Pill
+  Clock,
+  ShieldCheck,
+  Search,
+  UserCheck
 } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
-import { useTracking } from '../../context/TrackingContext';
-import { useCart } from '../../context/CartContext';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
-  const { searchShipment } = useTracking();
-  const { totalItemsCount, openCart } = useCart();
+  const { openBookingModal } = useAppointment();
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [quickTrackOpen, setQuickTrackOpen] = useState(false);
-  const [trackingIdInput, setTrackingIdInput] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: '24/7 Pharma', path: '/pharma', isBadge: true },
-    { name: 'About', path: '/about' },
-    { name: 'Services', path: '/services' },
-    { name: 'Tracking', path: '/tracking' },
-    { name: 'Fleet', path: '/fleet' },
-    { name: 'Warehousing', path: '/warehousing' },
-    { name: 'Industries', path: '/industries' },
-    { name: 'Blog', path: '/blog' },
+    { name: 'Specialties', path: '/departments' },
+    { name: 'Find Doctors', path: '/doctors' },
+    { name: 'Health Checkups', path: '/diagnostics' },
+    { name: 'E-Pharmacy', path: '/pharmacy' },
+    { name: 'Patient Portal', path: '/portal' },
+    { name: 'Emergency 24/7', path: '/emergency' },
+    { name: 'About Hospital', path: '/about' },
     { name: 'Contact', path: '/contact' }
   ];
 
-  const isActive = (path: string) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
-  };
-
-  const handleQuickTrackSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!trackingIdInput.trim()) return;
-    searchShipment(trackingIdInput.trim());
-    setQuickTrackOpen(false);
-    navigate(`/tracking?id=${encodeURIComponent(trackingIdInput.trim())}`);
-  };
-
   return (
-    <header className="sticky top-0 z-50 glass-nav transition-all duration-300">
+    <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+      
+      {/* Top Urgent Emergency Helpline Banner */}
+      <div className="bg-gradient-to-r from-blue-700 via-indigo-800 to-blue-900 text-white py-1.5 px-4 text-xs font-semibold">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="flex items-center space-x-4">
+            <span className="flex items-center space-x-1.5 bg-rose-600 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider animate-pulse">
+              <PhoneCall className="w-3 h-3" />
+              <span>24/7 Trauma Hotline</span>
+            </span>
+            <a href="tel:+18005559111" className="hover:underline font-extrabold tracking-wide">
+              +1 (800) 555-9111
+            </a>
+            <span className="hidden md:inline text-blue-200">| NABH & JCI Accredited Hospital</span>
+          </div>
+
+          <div className="flex items-center space-x-4 text-blue-100">
+            <span className="hidden lg:flex items-center space-x-1">
+              <Clock className="w-3.5 h-3.5 text-blue-300" />
+              <span>OPD Desk: Mon-Sat 08:00 AM - 08:00 PM</span>
+            </span>
+            <span className="hidden sm:inline">|</span>
+            <Link to="/portal" className="flex items-center space-x-1 hover:text-white transition-colors">
+              <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="font-bold">Patient Login</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
-          {/* Company Logo */}
+          {/* Hospital Brand Logo */}
           <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-brand-orange to-amber-500 flex items-center justify-center text-white shadow-lg shadow-brand-orange/30 group-hover:scale-105 transition-transform">
-              <Truck className="w-7 h-7 stroke-[2.5]" />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform">
+              <Heart className="w-6 h-6 fill-current text-white" />
             </div>
             <div>
-              <div className="flex items-center space-x-1">
-                <span className="text-2xl font-extrabold tracking-tight text-navy-950 dark:text-white font-sans">
-                  Swift<span className="text-brand-orange">Route</span>
-                </span>
+              <div className="text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1">
+                Medicare <span className="text-blue-600 dark:text-blue-400">Plus</span>
               </div>
-              <span className="text-[10px] tracking-widest uppercase font-semibold text-slate-500 dark:text-slate-400 block -mt-1">
-                Logistics Solutions
+              <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-widest -mt-1">
+                Hospital & Research Center
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
+          {/* Desktop Nav Links */}
           <nav className="hidden xl:flex items-center space-x-1">
             {navLinks.map((link) => {
-              const active = isActive(link.path);
+              const isActive = location.pathname === link.path;
               return (
                 <Link
-                  key={link.name}
+                  key={link.path}
                   to={link.path}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-all relative flex items-center space-x-1 ${
-                    active
-                      ? 'text-brand-orange bg-orange-500/10 font-semibold'
-                      : 'text-slate-700 dark:text-slate-200 hover:text-brand-orange dark:hover:text-brand-orange hover:bg-slate-100 dark:hover:bg-navy-900'
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                    isActive
+                      ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-900'
                   }`}
                 >
-                  {link.isBadge && (
-                    <span className="px-1.5 py-0.5 text-[9px] font-black bg-brand-orange text-white rounded-full animate-pulse mr-1">
-                      24/7
-                    </span>
-                  )}
-                  <span>{link.name}</span>
+                  {link.name}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Actions & Utilities */}
-          <div className="hidden lg:flex items-center space-x-3">
-            
-            {/* Quick Track Search Toggle */}
-            <div className="relative">
-              <button
-                onClick={() => setQuickTrackOpen(!quickTrackOpen)}
-                className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors flex items-center space-x-2 text-xs font-semibold"
-                title="Quick Track Shipment"
-              >
-                <Search className="w-4 h-4 text-brand-orange" />
-                <span className="hidden xl:inline">Track</span>
-              </button>
-
-              {/* Quick Track Floating Dropdown */}
-              {quickTrackOpen && (
-                <div className="absolute right-0 mt-3 w-80 p-4 bg-white dark:bg-navy-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-navy-700 z-50">
-                  <form onSubmit={handleQuickTrackSubmit} className="space-y-3">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      Enter Tracking Number
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="text"
-                        placeholder="e.g. SR-884920"
-                        value={trackingIdInput}
-                        onChange={(e) => setTrackingIdInput(e.target.value)}
-                        className="w-full pl-3 pr-10 py-2 text-sm bg-slate-50 dark:bg-navy-950 border border-slate-300 dark:border-navy-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-orange uppercase text-slate-900 dark:text-white"
-                        autoFocus
-                      />
-                      <button
-                        type="submit"
-                        className="absolute right-1 top-1 bottom-1 px-3 bg-brand-orange hover:bg-brand-orange-hover text-white rounded-lg transition-colors flex items-center justify-center"
-                      >
-                        <Search className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Try sample ID: <span onClick={() => { setTrackingIdInput('SR-884920'); }} className="text-brand-orange underline cursor-pointer font-mono font-medium">SR-884920</span>
-                    </div>
-                  </form>
-                </div>
-              )}
-            </div>
-
-            {/* Shopping Cart Button */}
-            <button
-              onClick={openCart}
-              className="relative p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors flex items-center space-x-1.5"
-              aria-label="View 24/7 Pharma Cart"
-              title="24/7 Pharma Cart"
-            >
-              <ShoppingCart className="w-5 h-5 text-brand-orange" />
-              <span className="hidden xl:inline text-xs font-bold">Cart</span>
-              {totalItemsCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-brand-orange text-white rounded-full text-[10px] font-black flex items-center justify-center shadow-lg animate-bounce">
-                  {totalItemsCount}
-                </span>
-              )}
-            </button>
-
+          {/* Actions: Theme Toggle + Book Appointment CTA */}
+          <div className="flex items-center space-x-3">
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors"
-              aria-label="Toggle Theme"
+              className="p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-blue-600 transition-colors"
+              title="Toggle Dark Mode"
             >
-              {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-amber-400" />
-              ) : (
-                <Moon className="w-5 h-5 text-slate-700" />
-              )}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
             </button>
 
-            {/* Track Shipment Nav Button */}
-            <Link
-              to="/tracking"
-              className="px-4 py-2.5 rounded-xl border border-brand-orange/40 text-brand-orange hover:bg-brand-orange hover:text-white transition-all text-xs font-bold tracking-wide flex items-center space-x-1.5 shadow-sm"
-            >
-              <Search className="w-4 h-4" />
-              <span>Track Shipment</span>
-            </Link>
-
-            {/* Request a Quote Button */}
-            <Link
-              to="/contact#quote"
-              onClick={() => {
-                navigate('/contact');
-                setTimeout(() => {
-                  const el = document.getElementById('quote-form');
-                  el?.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-              }}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-orange to-amber-600 hover:from-amber-600 hover:to-brand-orange text-white text-xs font-bold tracking-wide shadow-md shadow-brand-orange/25 hover:shadow-lg transition-all flex items-center space-x-1.5 transform hover:-translate-y-0.5"
-            >
-              <FileText className="w-4 h-4" />
-              <span>Request Quote</span>
-            </Link>
-          </div>
-
-          {/* Mobile Menu Controls */}
-          <div className="flex xl:hidden items-center space-x-2">
+            {/* Book OPD Appointment CTA Button */}
             <button
-              onClick={openCart}
-              className="relative p-2 rounded-lg bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200"
-              aria-label="View Cart"
+              onClick={() => openBookingModal()}
+              className="hidden sm:flex items-center space-x-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-xs tracking-wider uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all hover:scale-105"
             >
-              <ShoppingCart className="w-5 h-5 text-brand-orange" />
-              {totalItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-brand-orange text-white rounded-full text-[9px] font-black flex items-center justify-center">
-                  {totalItemsCount}
-                </span>
-              )}
+              <Calendar className="w-4 h-4" />
+              <span>Book OPD Appointment</span>
             </button>
+
+            {/* Mobile Menu Toggle */}
             <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg bg-slate-100 dark:bg-navy-900 text-slate-700 dark:text-slate-200"
-              aria-label="Toggle Theme"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="xl:hidden p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300"
             >
-              {theme === 'dark' ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
-            </button>
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2.5 rounded-xl bg-slate-100 dark:bg-navy-900 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-navy-800 transition-colors"
-              aria-label="Toggle Mobile Menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
 
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div className="xl:hidden bg-white dark:bg-navy-950 border-b border-slate-200 dark:border-navy-800 px-4 pt-3 pb-6 space-y-3 animate-fadeIn">
-          
-          {/* Quick Track Input in Mobile Menu */}
-          <form onSubmit={handleQuickTrackSubmit} className="pt-2 pb-2">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Enter Tracking Number (e.g. SR-884920)"
-                value={trackingIdInput}
-                onChange={(e) => setTrackingIdInput(e.target.value)}
-                className="w-full pl-3 pr-10 py-2.5 text-xs bg-slate-100 dark:bg-navy-900 border border-slate-200 dark:border-navy-700 rounded-xl uppercase text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-orange"
-              />
-              <button
-                type="submit"
-                className="absolute right-1 top-1 bottom-1 px-3 bg-brand-orange text-white rounded-lg flex items-center justify-center text-xs font-medium"
-              >
-                Track
-              </button>
-            </div>
-          </form>
-
-          {/* Links Grid */}
-          <div className="grid grid-cols-2 gap-1 pt-1">
-            {navLinks.map((link) => {
-              const active = isActive(link.path);
-              return (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between transition-colors ${
-                    active
-                      ? 'bg-brand-orange/10 text-brand-orange font-bold'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-900'
-                  }`}
-                >
-                  <span>{link.name}</span>
-                  <ChevronRight className="w-4 h-4 opacity-50" />
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="pt-2 grid grid-cols-2 gap-2">
+      {/* Mobile Drawer */}
+      {isMobileMenuOpen && (
+        <div className="xl:hidden bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 px-4 py-4 space-y-2">
+          {navLinks.map((link) => (
             <Link
-              to="/tracking"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-2.5 rounded-xl border border-brand-orange text-brand-orange font-bold text-center text-xs"
+              key={link.path}
+              to={link.path}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-4 py-3 rounded-xl text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-blue-50 dark:hover:bg-slate-900 hover:text-blue-600"
             >
-              Track Shipment
+              {link.name}
             </Link>
-            <Link
-              to="/contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-brand-orange text-white font-bold text-center text-xs shadow-md"
-            >
-              Request Quote
-            </Link>
-          </div>
+          ))}
+          <button
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              openBookingModal();
+            }}
+            className="w-full py-3.5 bg-blue-600 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md"
+          >
+            Book OPD Doctor Slot
+          </button>
         </div>
       )}
+
     </header>
   );
 };
