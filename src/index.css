@@ -58,7 +58,34 @@
 
 /* Custom Swiper pagination styling */
 .swiper-pagination-bullet-active {
-  background-color: #f97316 !important;
+  background-color: #2563eb !important;
   width: 24px !important;
   border-radius: 9999px !important;
+}
+
+/* Upward & Downward Floating Animations */
+@keyframes floatUp {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes floatDown {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(12px);
+  }
+}
+
+.animate-float {
+  animation: floatUp 3.5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatDown 4s ease-in-out infinite;
 }

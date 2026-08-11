@@ -10,6 +10,8 @@ interface CartContextType {
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
+  itemCount: number;
+  totalAmount: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -29,7 +31,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { product, quantity }];
     });
-    toast.success(`Added ${product.name} to pharmacy cart`);
+    toast.success(`Added ${product.name} to cart!`);
   };
 
   const removeFromCart = (productId: string) => {
@@ -62,7 +64,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateQuantity,
         clearCart,
         totalItems,
-        totalPrice
+        totalPrice,
+        itemCount: totalItems,
+        totalAmount: totalPrice
       }}
     >
       {children}

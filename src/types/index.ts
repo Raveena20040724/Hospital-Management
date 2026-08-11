@@ -6,10 +6,14 @@ export interface Doctor {
   experience: number;
   consultationFee: number;
   availableTime: string;
+  availableDays?: string[];
   rating: number;
   reviewsCount: number;
   image: string;
   specialization: string[];
+  about?: string;
+  education?: string[];
+  certifications?: string[];
 }
 
 export interface Department {
@@ -20,6 +24,9 @@ export interface Department {
   shortDescription: string;
   description: string;
   keyServices: string[];
+  keyTreatments?: string[];
+  diagnosticProcedures?: string[];
+  availableDoctorsCount?: number;
   headDoctor: string;
   roomNumber: string;
   phone: string;
@@ -33,6 +40,7 @@ export interface HealthPackage {
   originalPrice: number;
   discount: string;
   totalTests: number;
+  duration?: string;
   idealFor: string;
   description: string;
   isPopular?: boolean;
@@ -50,6 +58,7 @@ export interface LabTest {
   fastingRequired: boolean;
   parametersCount: number;
   description: string;
+  preparationInstructions?: string;
 }
 
 export interface PatientReport {
@@ -58,9 +67,46 @@ export interface PatientReport {
   category: string;
   date: string;
   doctorName: string;
-  status: 'Ready' | 'Processing';
+  status: 'Ready' | 'Processing' | 'Pending';
   downloadUrl: string;
   summary: string;
+}
+
+export interface MedicalRecord {
+  id: string;
+  date: string;
+  doctorName: string;
+  department: string;
+  diagnosis: string;
+  prescriptionSummary: string;
+  notes: string;
+  downloadUrl?: string;
+}
+
+export interface PrescriptionItem {
+  name: string;
+  dosage: string;
+  duration: string;
+  frequency: string;
+}
+
+export interface PatientPrescription {
+  id: string;
+  date: string;
+  doctorName: string;
+  department: string;
+  status: 'Active' | 'Completed';
+  medicines: PrescriptionItem[];
+}
+
+export interface PatientBill {
+  id: string;
+  invoiceNumber: string;
+  date: string;
+  serviceName: string;
+  amount: number;
+  status: 'Paid' | 'Pending' | 'Overdue';
+  dueDate: string;
 }
 
 export interface EmergencyRequest {
@@ -88,6 +134,7 @@ export interface Appointment {
   patientEmail: string;
   date: string;
   timeSlot: string;
+  consultationType?: 'In-Person' | 'Video Consultation' | 'Follow-up';
   symptoms: string;
   status: 'Confirmed' | 'Completed' | 'Cancelled';
   createdAt: string;
@@ -110,9 +157,10 @@ export interface HospitalBranch {
 export interface PharmaProduct {
   id: string;
   name: string;
-  category: 'Prescription' | 'OTC' | 'First Aid' | 'Vitamins & Wellness' | 'Medical Equipment' | 'Personal Care';
+  category: 'Prescription' | 'OTC' | 'First Aid' | 'Vitamins & Wellness' | 'Medical Equipment' | 'Personal Care' | 'Baby Care';
   price: number;
   originalPrice?: number;
+  discount?: string;
   rating: number;
   reviewsCount: number;
   image: string;
@@ -161,6 +209,27 @@ export interface Testimonial {
   doctorName: string;
   date: string;
   image: string;
+}
+
+export interface MedicalService {
+  id: string;
+  name: string;
+  iconName: string;
+  description: string;
+  keyBenefits: string[];
+  category: string;
+  image: string;
+}
+
+export interface InsuranceProvider {
+  id: string;
+  name: string;
+  code: string;
+  logo: string;
+  cashlessFacility: boolean;
+  claimSettlementRatio: string;
+  contactNumber: string;
+  popularPlans: string[];
 }
 
 export interface HospitalStat {

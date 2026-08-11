@@ -7,7 +7,7 @@ interface AppointmentContextType {
   appointments: Appointment[];
   isBookingOpen: boolean;
   selectedDoctor: Doctor | null;
-  openBookingModal: (doctor?: Doctor) => void;
+  openBookingModal: (departmentOrDoctor?: Doctor | string, doctorName?: string) => void;
   closeBookingModal: () => void;
   bookAppointment: (
     doctorId: string,
@@ -33,8 +33,22 @@ export const AppointmentProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
   const [activeEmergency, setActiveEmergency] = useState<EmergencyRequest | null>(null);
 
-  const openBookingModal = (doctor?: Doctor) => {
-    setSelectedDoctor(doctor || DOCTORS[0]);
+  const openBookingModal = (departmentOrDoctor?: Doctor | string, doctorName?: string) => {
+    if (typeof departmentOrDoctor === 'object' && departmentOrDoctor !== null) {
+      setSelectedDoctor(departmentOrDoctor);
+    } else if (typeof departmentOrDoctor === 'string') {
+      const targetStr = departmentOrDoctor.toLowerCase();
+      const targetDocName = doctorName?.toLowerCase();
+
+      const doc =
+        DOCTORS.find((d) => d.name.toLowerCase() === targetDocName || d.name.toLowerCase() === targetStr) ||
+        DOCTORS.find((d) => d.department.toLowerCase() === targetStr || d.department.toLowerCase().includes(targetStr)) ||
+        DOCTORS[0];
+
+      setSelectedDoctor(doc);
+    } else {
+      setSelectedDoctor(DOCTORS[0]);
+    }
     setIsBookingOpen(true);
   };
 
@@ -54,7 +68,7 @@ export const AppointmentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     patientEmail: string,
     symptoms: string
   ): Appointment => {
-    const doc = DOCTORS.find((d) => d.id === doctorId) || DOCTORS[0];
+    const doc = DOCTORS.find((d) => d.id === doctorId || d.name === doctorId) || DOCTORS[0];
     const tokenNumber = `MED-${Math.floor(100000 + Math.random() * 900000)}`;
 
     const newAppointment: Appointment = {

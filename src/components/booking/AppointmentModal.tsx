@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppointment } from '../../context/AppointmentContext';
-import { DOCTORS } from '../../data/mockData';
+import { DOCTORS, DEPARTMENTS } from '../../data/mockData';
 import { Doctor, Appointment } from '../../types';
 import {
   X,
@@ -19,15 +19,26 @@ import {
 export const AppointmentModal: React.FC = () => {
   const { isBookingOpen, closeBookingModal, selectedDoctor, bookAppointment } = useAppointment();
 
-  const [chosenDoctorId, setChosenDoctorId] = useState<string>(selectedDoctor?.id || DOCTORS[0].id);
+  const [department, setDepartment] = useState<string>(
+    selectedDoctor?.department || DEPARTMENTS[0].name
+  );
+  const [chosenDoctorId, setChosenDoctorId] = useState<string>(selectedDoctor?.id || '');
   const [chosenDate, setChosenDate] = useState<string>(
     new Date(Date.now() + 86400000).toISOString().split('T')[0]
   );
   const [chosenTimeSlot, setChosenTimeSlot] = useState<string>('09:30 AM');
 
+  // Sync state when modal is opened or selectedDoctor changes
+  React.useEffect(() => {
+    if (isBookingOpen && selectedDoctor) {
+      setDepartment(selectedDoctor.department);
+      setChosenDoctorId(selectedDoctor.id);
+    }
+  }, [isBookingOpen, selectedDoctor]);
+
   // Patient Info
   const [patientName, setPatientName] = useState('');
-  const [patientAge, setPatientAge] = useState<number>(30);
+  const [patientAge, setPatientAge] = useState<string>('');
   const [patientGender, setPatientGender] = useState<'Male' | 'Female' | 'Other'>('Male');
   const [patientPhone, setPatientPhone] = useState('');
   const [patientEmail, setPatientEmail] = useState('');
@@ -37,21 +48,25 @@ export const AppointmentModal: React.FC = () => {
 
   if (!isBookingOpen) return null;
 
-  const currentDoctor: Doctor = DOCTORS.find((d) => d.id === chosenDoctorId) || selectedDoctor || DOCTORS[0];
+  const filteredDoctors = DOCTORS.filter((d) =>
+    department ? d.department.toLowerCase().includes(department.toLowerCase()) || department.toLowerCase().includes(d.department.toLowerCase()) : true
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!patientName || !patientPhone) {
-      alert('Please fill out patient name and contact phone number.');
+      alert('Please fill out your full name and contact phone number.');
       return;
     }
 
+    const docId = chosenDoctorId || (filteredDoctors[0]?.id || DOCTORS[0].id);
+
     const apt = bookAppointment(
-      currentDoctor.id,
+      docId,
       chosenDate,
       chosenTimeSlot,
       patientName,
-      patientAge,
+      Number(patientAge) || 30,
       patientGender,
       patientPhone,
       patientEmail,
@@ -67,228 +82,268 @@ export const AppointmentModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto animate-fade-in">
+      <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden my-6 p-6 sm:p-10 text-left space-y-6">
         
-        {/* Header */}
-        <div className="px-6 py-5 bg-gradient-to-r from-blue-600 to-indigo-700 text-white flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2.5 bg-white/10 rounded-2xl">
-              <Stethoscope className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-extrabold">Book Doctor OPD Appointment</h3>
-              <p className="text-xs text-blue-100 font-medium">Instant Token & Confirmed Consultation Slot</p>
-            </div>
-          </div>
-          <button
-            onClick={closeBookingModal}
-            className="p-2 rounded-full hover:bg-white/20 text-white transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
+        {/* Close Button */}
+        <button
+          onClick={closeBookingModal}
+          className="absolute top-6 right-6 p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors z-20"
+        >
+          <X className="w-5 h-5" />
+        </button>
 
         {createdAppointment ? (
-          /* Confirmation Pass Screen */
-          <div className="p-8 text-center space-y-6">
-            <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-full flex items-center justify-center mx-auto">
+          /* Confirmation Token Screen */
+          <div className="py-8 text-center space-y-6 max-w-md mx-auto">
+            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
             <div>
-              <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase rounded-full">
-                Appointment Token Code
+              <span className="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-black uppercase rounded-full">
+                Appointment Digital Pass
               </span>
-              <h2 className="text-3xl font-black text-slate-900 dark:text-white mt-2 font-mono tracking-wider">
+              <h2 className="text-3xl font-black text-slate-900 mt-2 font-mono tracking-wider">
                 {createdAppointment.tokenNumber}
               </h2>
             </div>
 
-            <div className="p-6 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 text-left space-y-3 text-xs">
-              <div className="flex justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                <span className="text-slate-500">Doctor:</span>
-                <span className="font-bold text-slate-900 dark:text-white">{createdAppointment.doctorName} ({createdAppointment.department})</span>
+            <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200 text-left space-y-3 text-xs">
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">Doctor:</span>
+                <span className="font-extrabold text-slate-900">{createdAppointment.doctorName} ({createdAppointment.department})</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                <span className="text-slate-500">Patient:</span>
-                <span className="font-bold text-slate-900 dark:text-white">{createdAppointment.patientName} ({createdAppointment.patientAge} yrs, {createdAppointment.patientGender})</span>
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">Patient:</span>
+                <span className="font-extrabold text-slate-900">{createdAppointment.patientName} ({createdAppointment.patientAge} yrs, {createdAppointment.patientGender})</span>
               </div>
-              <div className="flex justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
-                <span className="text-slate-500">Date & Slot:</span>
-                <span className="font-bold text-blue-600 dark:text-blue-400">{createdAppointment.date} at {createdAppointment.timeSlot}</span>
+              <div className="flex justify-between border-b border-slate-200 pb-2">
+                <span className="text-slate-500 font-bold">Date & Slot:</span>
+                <span className="font-bold text-blue-600">{createdAppointment.date} at {createdAppointment.timeSlot}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Contact:</span>
-                <span className="font-mono text-slate-900 dark:text-white">{createdAppointment.patientPhone}</span>
+                <span className="text-slate-500 font-bold">Contact:</span>
+                <span className="font-mono text-slate-900">{createdAppointment.patientPhone}</span>
               </div>
             </div>
 
             <button
               onClick={handleReset}
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-lg transition-all"
+              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-xl transition-all"
             >
               Done & Close Window
             </button>
           </div>
         ) : (
-          /* Form Screen */
-          <form onSubmit={handleSubmit} className="p-6 space-y-5 text-left max-h-[80vh] overflow-y-auto">
-            {/* Doctor Selection */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                Select Specialist Doctor
-              </label>
-              <select
-                value={chosenDoctorId}
-                onChange={(e) => setChosenDoctorId(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-              >
-                {DOCTORS.map((doc) => (
-                  <option key={doc.id} value={doc.id}>
-                    {doc.name} - {doc.department} (${doc.consultationFee})
-                  </option>
-                ))}
-              </select>
+          /* Form Screen Matching Screenshot Exactly */
+          <div className="space-y-6">
+            
+            {/* Dialog Title & Subtitle */}
+            <div className="space-y-1 pr-10">
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Book Your Appointment Online
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                Select your preferred doctor & instant consultation time slot. Instant confirmation delivered via SMS & email.
+              </p>
             </div>
 
-            {/* Doctor Info Card */}
-            <div className="p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl border border-blue-200 dark:border-blue-900/50 flex items-center space-x-4">
-              <img
-                src={currentDoctor.image}
-                alt={currentDoctor.name}
-                className="w-14 h-14 rounded-2xl object-cover"
-              />
-              <div className="text-xs space-y-0.5">
-                <div className="font-extrabold text-sm text-slate-900 dark:text-white">{currentDoctor.name}</div>
-                <div className="text-blue-600 dark:text-blue-400 font-semibold">{currentDoctor.qualification}</div>
-                <div className="text-slate-500">Consultation Fee: <span className="font-bold text-emerald-600">${currentDoctor.consultationFee}</span></div>
-              </div>
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              
+              {/* Row 1: Patient Full Name, Age, Gender */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                <div className="sm:col-span-5 space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    PATIENT FULL NAME *
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <input
+                      type="text"
+                      required
+                      placeholder="e.g. John Doe"
+                      value={patientName}
+                      onChange={(e) => setPatientName(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
+                    />
+                  </div>
+                </div>
 
-            {/* Date and Time Slot */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Appointment Date *
-                </label>
-                <div className="relative">
-                  <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <div className="sm:col-span-3 space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    AGE *
+                  </label>
                   <input
-                    type="date"
+                    type="number"
                     required
-                    value={chosenDate}
-                    onChange={(e) => setChosenDate(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                    placeholder="e.g. 34"
+                    value={patientAge}
+                    onChange={(e) => setPatientAge(e.target.value)}
+                    className="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Time Slot *
-                </label>
-                <div className="relative">
-                  <Clock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <div className="sm:col-span-4 space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    GENDER *
+                  </label>
                   <select
-                    value={chosenTimeSlot}
-                    onChange={(e) => setChosenTimeSlot(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                    value={patientGender}
+                    onChange={(e) => setPatientGender(e.target.value as any)}
+                    className="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
                   >
-                    <option value="09:00 AM">09:00 AM - Morning Slot</option>
-                    <option value="09:30 AM">09:30 AM - Morning Slot</option>
-                    <option value="11:00 AM">11:00 AM - Morning Slot</option>
-                    <option value="02:30 PM">02:30 PM - Afternoon Slot</option>
-                    <option value="04:00 PM">04:00 PM - Evening Slot</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
                   </select>
                 </div>
               </div>
-            </div>
 
-            {/* Patient Name and Age */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
-              <div className="sm:col-span-8">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Patient Full Name *
+              {/* Row 2: Phone Number, Email Address */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    PHONE NUMBER *
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="+1 (555) 000-0000"
+                      value={patientPhone}
+                      onChange={(e) => setPatientPhone(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    EMAIL ADDRESS *
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <input
+                      type="email"
+                      required
+                      placeholder="john@example.com"
+                      value={patientEmail}
+                      onChange={(e) => setPatientEmail(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 3: Select Department, Select Doctor, Preferred Date, Time Slot */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    SELECT DEPARTMENT *
+                  </label>
+                  <div className="relative">
+                    <Stethoscope className="w-4 h-4 text-blue-600 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <select
+                      value={department}
+                      onChange={(e) => {
+                        setDepartment(e.target.value);
+                        setChosenDoctorId('');
+                      }}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-blue-600 rounded-2xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                    >
+                      {DEPARTMENTS.map((dept) => (
+                        <option key={dept.id} value={dept.name}>
+                          {dept.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    SELECT DOCTOR (OPTIONAL)
+                  </label>
+                  <select
+                    value={chosenDoctorId}
+                    onChange={(e) => setChosenDoctorId(e.target.value)}
+                    className="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                  >
+                    <option value="">Any Available Senior Specialist</option>
+                    {filteredDoctors.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        {doc.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    PREFERRED DATE *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="date"
+                      required
+                      value={chosenDate}
+                      onChange={(e) => setChosenDate(e.target.value)}
+                      className="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                    TIME SLOT *
+                  </label>
+                  <div className="relative">
+                    <Clock className="w-4 h-4 text-amber-500 absolute left-3.5 top-3.5 pointer-events-none" />
+                    <select
+                      value={chosenTimeSlot}
+                      onChange={(e) => setChosenTimeSlot(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                    >
+                      <option value="09:00 AM">09:00 AM</option>
+                      <option value="09:30 AM">09:30 AM</option>
+                      <option value="10:00 AM">10:00 AM</option>
+                      <option value="11:30 AM">11:30 AM</option>
+                      <option value="02:30 PM">02:30 PM</option>
+                      <option value="04:30 PM">04:30 PM</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 4: Symptoms / Reason for Visit */}
+              <div className="space-y-1">
+                <label className="block text-[10px] font-extrabold text-slate-700 uppercase tracking-wider">
+                  SYMPTOMS / REASON FOR VISIT
                 </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Johnathan Doe"
-                  value={patientName}
-                  onChange={(e) => setPatientName(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
+                <textarea
+                  rows={3}
+                  placeholder="Briefly describe your symptoms or health concern..."
+                  value={symptoms}
+                  onChange={(e) => setSymptoms(e.target.value)}
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-2xl text-xs font-medium text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
                 />
               </div>
 
-              <div className="sm:col-span-4">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Age *
-                </label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  max={120}
-                  value={patientAge}
-                  onChange={(e) => setPatientAge(Number(e.target.value))}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Phone & Email */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Contact Phone *
-                </label>
-                <input
-                  type="tel"
-                  required
-                  placeholder="+1 (800) 555-0199"
-                  value={patientPhone}
-                  onChange={(e) => setPatientPhone(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                />
+              {/* Row 5: Confirm Button (Screenshot Blue Button) */}
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm rounded-2xl shadow-xl hover:shadow-2xl transition-all flex items-center justify-center space-x-2"
+                >
+                  <CheckCircle2 className="w-5 h-5 text-white" />
+                  <span>Confirm Appointment Booking</span>
+                </button>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  placeholder="patient@example.com"
-                  value={patientEmail}
-                  onChange={(e) => setPatientEmail(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Symptoms */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
-                Primary Symptoms / Health Concern
-              </label>
-              <textarea
-                rows={2}
-                placeholder="Describe your current health issue..."
-                value={symptoms}
-                onChange={(e) => setSymptoms(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-2xl text-sm font-semibold text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-2xl shadow-xl transition-all flex items-center justify-center space-x-2"
-            >
-              <ShieldCheck className="w-5 h-5" />
-              <span>Confirm & Generate Digital OPD Token</span>
-            </button>
-          </form>
+            </form>
+          </div>
         )}
       </div>
     </div>

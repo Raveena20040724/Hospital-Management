@@ -1,4 +1,4 @@
-import React, { useEffect, Component, ErrorInfo, ReactNode } from 'react';
+import React, { useEffect, Component, ErrorInfo, ReactNode, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { ToastContainer } from 'react-toastify';
@@ -13,17 +13,35 @@ import { Footer } from './components/layout/Footer';
 import { FloatingActionButtons } from './components/common/FloatingActionButtons';
 import { AppointmentModal } from './components/booking/AppointmentModal';
 
-import { HomePage } from './pages/HomePage';
-import { DepartmentsPage } from './pages/DepartmentsPage';
-import { DoctorsPage } from './pages/DoctorsPage';
-import { LabTestsPage } from './pages/LabTestsPage';
-import { PharmaPage } from './pages/PharmaPage';
-import { PatientPortalPage } from './pages/PatientPortalPage';
-import { EmergencyPage } from './pages/EmergencyPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { BlogPage } from './pages/BlogPage';
-import { NotFoundPage } from './pages/NotFoundPage';
+// Lazy Loaded Pages
+const HomePage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })));
+const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
+const DepartmentsPage = lazy(() => import('./pages/DepartmentsPage').then(m => ({ default: m.DepartmentsPage })));
+const DepartmentDetailsPage = lazy(() => import('./pages/DepartmentDetailsPage').then(m => ({ default: m.DepartmentDetailsPage })));
+const DoctorsPage = lazy(() => import('./pages/DoctorsPage').then(m => ({ default: m.DoctorsPage })));
+const DoctorProfilePage = lazy(() => import('./pages/DoctorProfilePage').then(m => ({ default: m.DoctorProfilePage })));
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage })));
+const AppointmentPage = lazy(() => import('./pages/AppointmentPage').then(m => ({ default: m.AppointmentPage })));
+const HealthPackagesPage = lazy(() => import('./pages/HealthPackagesPage').then(m => ({ default: m.HealthPackagesPage })));
+const PharmaPage = lazy(() => import('./pages/PharmaPage').then(m => ({ default: m.PharmaPage })));
+const LabTestsPage = lazy(() => import('./pages/LabTestsPage').then(m => ({ default: m.LabTestsPage })));
+const PatientPortalPage = lazy(() => import('./pages/PatientPortalPage').then(m => ({ default: m.PatientPortalPage })));
+const InsurancePage = lazy(() => import('./pages/InsurancePage').then(m => ({ default: m.InsurancePage })));
+const BlogPage = lazy(() => import('./pages/BlogPage').then(m => ({ default: m.BlogPage })));
+const BlogDetailsPage = lazy(() => import('./pages/BlogDetailsPage').then(m => ({ default: m.BlogDetailsPage })));
+const EmergencyPage = lazy(() => import('./pages/EmergencyPage').then(m => ({ default: m.EmergencyPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then(m => ({ default: m.ContactPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
+
+// Loading Spinner Component
+const PageLoader: React.FC = () => (
+  <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
+    <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+    <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+      Loading Medicare Plus...
+    </span>
+  </div>
+);
 
 // Error Boundary Component
 interface ErrorBoundaryProps {
@@ -56,8 +74,8 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
           <div className="w-16 h-16 bg-red-500/20 text-red-400 rounded-full flex items-center justify-center text-2xl font-bold">
             ⚠️
           </div>
-          <h1 className="text-2xl font-extrabold">Medicare Plus Render Error</h1>
-          <p className="text-sm text-slate-300 max-w-md leading-relaxed">
+          <h1 className="text-2xl font-black">Medicare Plus Render Error</h1>
+          <p className="text-xs text-slate-300 max-w-md leading-relaxed">
             {this.state.error?.message || 'An unexpected error occurred.'}
           </p>
           <button
@@ -96,20 +114,29 @@ const AppContent: React.FC = () => {
       <Navbar />
 
       <main className="flex-grow">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/departments" element={<DepartmentsPage />} />
-          <Route path="/doctors" element={<DoctorsPage />} />
-          <Route path="/diagnostics" element={<LabTestsPage />} />
-          <Route path="/health-packages" element={<LabTestsPage />} />
-          <Route path="/pharmacy" element={<PharmaPage />} />
-          <Route path="/portal" element={<PatientPortalPage />} />
-          <Route path="/emergency" element={<EmergencyPage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/blog" element={<BlogPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/departments/:departmentId" element={<DepartmentDetailsPage />} />
+            <Route path="/doctors" element={<DoctorsPage />} />
+            <Route path="/doctors/:doctorId" element={<DoctorProfilePage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/appointments" element={<AppointmentPage />} />
+            <Route path="/health-packages" element={<HealthPackagesPage />} />
+            <Route path="/pharmacy" element={<PharmaPage />} />
+            <Route path="/diagnostics" element={<LabTestsPage />} />
+            <Route path="/patient-portal" element={<PatientPortalPage />} />
+            <Route path="/portal" element={<PatientPortalPage />} />
+            <Route path="/insurance" element={<InsurancePage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:blogId" element={<BlogDetailsPage />} />
+            <Route path="/emergency" element={<EmergencyPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
       </main>
 
       <Footer />
@@ -127,13 +154,20 @@ const AppContent: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const getBasename = () => {
+    if (typeof window !== 'undefined' && window.location.pathname.includes('/Multispeciality-hospital')) {
+      return '/Multispeciality-hospital';
+    }
+    return '/';
+  };
+
   return (
     <ErrorBoundary>
       <HelmetProvider>
         <ThemeProvider>
           <AppointmentProvider>
             <CartProvider>
-              <BrowserRouter basename={import.meta.env.BASE_URL}>
+              <BrowserRouter basename={getBasename()}>
                 <AppContent />
               </BrowserRouter>
             </CartProvider>
